@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Predictor</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+        }
+        .prediction-score {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .category {
+            font-size: 24px;
+            margin: 10px 0;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Student Performance Predictor</h1>
+        
+        <form id="predictionForm">
+            <div class="form-group">
+                <label for="hours_studied">Hours Studied per Week:</label>
+                <input type="number" id="hours_studied" name="hours_studied" min="0" max="24" placeholder="e.g., 6">
+                <div class="help-text">Leave empty to use default value (6 hours)</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="previous_scores">Previous Scores (0-100):</label>
+                <input type="number" id="previous_scores" name="previous_scores" min="0" max="100" placeholder="e.g., 75">
+                <div class="help-text">Leave empty to use default value (75)</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="extracurricular_activities">Extracurricular Activities:</label>
+                <select id="extracurricular_activities" name="extracurricular_activities">
+                    <option value="">Use default (Yes)</option>
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="sleep_hours">Sleep Hours per Night:</label>
+                <input type="number" id="sleep_hours" name="sleep_hours" min="1" max="24" placeholder="e.g., 7">
+                <div class="help-text">Leave empty to use default value (7 hours)</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="sample_question_papers_practiced">Practice Papers Completed:</label>
+                <input type="number" id="sample_question_papers_practiced" name="sample_question_papers_practiced" min="0" max="20" placeholder="e.g., 4">
+                <div class="help-text">Leave empty to use default value (4 papers)</div>
+            </div>
+            
+            <button type="submit">Predict Performance</button>
+        </form>
+        
+        <div class="loading" id="loading">
+            <p>Analyzing student profile...</p>
+        </div>
+        
+        <div class="result" id="result">
+            <h2>Prediction Result</h2>
+            <div class="prediction-score" id="predictionScore"></div>
+            <div class="category" id="category"></div>
+        </div>
+        
+        <div class="result error" id="error">
+            <h2>Error</h2>
+            <p id="errorMessage"></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+            
+            // Get form data
+            const formData = new FormData(this);
+            const data = {};
+            
+            for (let [key, value] of formData.entries()) {
+                if (value !== '') {
+                    if (key === 'extracurricular_activities') {
+                        data[key] = value === '1';
+                    } else {
+                        data[key] = value;
+                    }
+                }
+            }
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                
+                if (result.success) {
+                    // Show result
+                    document.getElementById('predictionScore').textContent = result.prediction;
+                    document.getElementById('predictionScore').style.color = result.color;
+                    document.getElementById('category').textContent = result.category;
+                    document.getElementById('result').style.display = 'block';
+                } else {
+                    // Show error
+                    document.getElementById('errorMessage').textContent = result.error;
+                    document.getElementById('error').style.display = 'block';
+                }
+                
+            } catch (error) {
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                
+                // Show error
+                document.getElementById('errorMessage').textContent = 'Network error: ' + error.message;
+                document.getElementById('error').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

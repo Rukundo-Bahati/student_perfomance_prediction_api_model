@@ -1,0 +1,153 @@
+{% extends 'ml_system/base.html' %}
+
+{% block title %}Add Student Data - Student Performance Predictor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus me-2"></i>
+                    Add Student Performance Data
+                </h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">
+                    Add actual student performance data to improve the machine learning model.
+                </p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.hours_studied.id_for_label }}" class="form-label">
+                                <i class="fas fa-book me-1"></i>{{ form.hours_studied.label }}
+                            </label>
+                            {{ form.hours_studied }}
+                            <div class="form-text">{{ form.hours_studied.help_text }}</div>
+                            {% if form.hours_studied.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.hours_studied.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.previous_scores.id_for_label }}" class="form-label">
+                                <i class="fas fa-chart-line me-1"></i>{{ form.previous_scores.label }}
+                            </label>
+                            {{ form.previous_scores }}
+                            <div class="form-text">{{ form.previous_scores.help_text }}</div>
+                            {% if form.previous_scores.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.previous_scores.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check">
+                                {{ form.extracurricular_activities }}
+                                <label class="form-check-label" for="{{ form.extracurricular_activities.id_for_label }}">
+                                    <i class="fas fa-running me-1"></i>{{ form.extracurricular_activities.label }}
+                                </label>
+                            </div>
+                            <div class="form-text">{{ form.extracurricular_activities.help_text }}</div>
+                            {% if form.extracurricular_activities.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.extracurricular_activities.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.sleep_hours.id_for_label }}" class="form-label">
+                                <i class="fas fa-bed me-1"></i>{{ form.sleep_hours.label }}
+                            </label>
+                            {{ form.sleep_hours }}
+                            <div class="form-text">{{ form.sleep_hours.help_text }}</div>
+                            {% if form.sleep_hours.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.sleep_hours.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.sample_question_papers_practiced.id_for_label }}" class="form-label">
+                                <i class="fas fa-file-alt me-1"></i>{{ form.sample_question_papers_practiced.label }}
+                            </label>
+                            {{ form.sample_question_papers_practiced }}
+                            <div class="form-text">{{ form.sample_question_papers_practiced.help_text }}</div>
+                            {% if form.sample_question_papers_practiced.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.sample_question_papers_practiced.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.performance_index.id_for_label }}" class="form-label">
+                                <i class="fas fa-star me-1"></i>{{ form.performance_index.label }}
+                            </label>
+                            {{ form.performance_index }}
+                            <div class="form-text">{{ form.performance_index.help_text }}</div>
+                            {% if form.performance_index.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.performance_index.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-warning btn-lg text-dark">
+                            <i class="fas fa-save me-2"></i>Save Student Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="mt-4 text-center">
+            <a href="{% url 'ml_system:data' %}" class="btn btn-outline-primary me-2">
+                <i class="fas fa-database me-1"></i>View All Data
+            </a>
+            <a href="{% url 'ml_system:predict' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-magic me-1"></i>Make Prediction
+            </a>
+        </div>
+        
+        <!-- Information Card -->
+        <div class="card mt-4 bg-light">
+            <div class="card-body">
+                <h6><i class="fas fa-info-circle text-info me-1"></i>Why Add Real Data?</h6>
+                <ul class="mb-0">
+                    <li>Improves model accuracy with more training examples</li>
+                    <li>Helps validate prediction quality against actual outcomes</li>
+                    <li>Enables continuous learning and model improvement</li>
+                    <li>Provides insights into student performance patterns</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,227 @@
+{% extends 'ml_system/base.html' %}
+
+{% block title %}Student Data - Student Performance Predictor{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-database me-2"></i>Student Performance Data</h2>
+        <p class="text-muted">View actual student performance records used for training</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-2x mb-2"></i>
+                <h4>{{ stats.total_students }}</h4>
+                <small>Total Students</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-2x mb-2"></i>
+                <h4>{{ stats.avg_performance|floatformat:1 }}</h4>
+                <small>Avg Performance</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-book fa-2x mb-2"></i>
+                <h4>{{ stats.avg_hours_studied|floatformat:1 }}</h4>
+                <small>Avg Study Hours</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-running fa-2x mb-2"></i>
+                <h4>{{ stats.with_extracurricular }}</h4>
+                <small>With Activities</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Student Records</h5>
+        <a href="{% url 'ml_system:add_data' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i>Add New Record
+        </a>
+    </div>
+    <div class="card-body">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Hours Studied</th>
+                            <th>Previous Scores</th>
+                            <th>Extracurricular</th>
+                            <th>Sleep Hours</th>
+                            <th>Practice Papers</th>
+                            <th>Performance Index</th>
+                            <th>Date Added</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in page_obj %}
+                            <tr>
+                                <td>{{ student.id }}</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ student.hours_studied }}h</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ student.previous_scores }}</span>
+                                </td>
+                                <td>
+                                    {% if student.extracurricular_activities %}
+                                        <i class="fas fa-check text-success" title="Yes"></i>
+                                    {% else %}
+                                        <i class="fas fa-times text-danger" title="No"></i>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ student.sleep_hours }}h</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-warning text-dark">{{ student.sample_question_papers_practiced }}</span>
+                                </td>
+                                <td>
+                                    {% if student.performance_index >= 85 %}
+                                        <span class="badge bg-success">{{ student.performance_index }}</span>
+                                    {% elif student.performance_index >= 75 %}
+                                        <span class="badge bg-info">{{ student.performance_index }}</span>
+                                    {% elif student.performance_index >= 65 %}
+                                        <span class="badge bg-warning text-dark">{{ student.performance_index }}</span>
+                                    {% elif student.performance_index >= 50 %}
+                                        <span class="badge bg-secondary">{{ student.performance_index }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ student.performance_index }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ student.created_at|date:"M d, Y" }}</small>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+                <nav aria-label="Student data pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-database fa-3x text-muted mb-3"></i>
+                <h5>No student data found</h5>
+                <p class="text-muted">Add some student performance records to get started.</p>
+                <a href="{% url 'ml_system:add_data' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Add First Record
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Performance Distribution Chart -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-1"></i>
+                    Performance Distribution
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-2">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h6>Excellent</h6>
+                                <h4>{{ stats.excellent_count|default:0 }}</h4>
+                                <small>85-100</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card bg-info text-white">
+                            <div class="card-body">
+                                <h6>Good</h6>
+                                <h4>{{ stats.good_count|default:0 }}</h4>
+                                <small>75-84</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card bg-warning text-dark">
+                            <div class="card-body">
+                                <h6>Average</h6>
+                                <h4>{{ stats.average_count|default:0 }}</h4>
+                                <small>65-74</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card bg-secondary text-white">
+                            <div class="card-body">
+                                <h6>Below Avg</h6>
+                                <h4>{{ stats.below_avg_count|default:0 }}</h4>
+                                <small>50-64</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card bg-danger text-white">
+                            <div class="card-body">
+                                <h6>Poor</h6>
+                                <h4>{{ stats.poor_count|default:0 }}</h4>
+                                <small>0-49</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

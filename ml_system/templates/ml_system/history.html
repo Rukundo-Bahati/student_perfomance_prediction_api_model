@@ -1,0 +1,149 @@
+{% extends 'ml_system/base.html' %}
+
+{% block title %}Prediction History - Student Performance Predictor{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-history me-2"></i>Prediction History</h2>
+        <p class="text-muted">View all previous predictions and analytics</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-2x mb-2"></i>
+                <h4>{{ stats.total_predictions }}</h4>
+                <small>Total Predictions</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-star fa-2x mb-2"></i>
+                <h4>{{ stats.avg_predicted_score|floatformat:1 }}</h4>
+                <small>Average Score</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h6><i class="fas fa-chart-pie me-1"></i>Category Distribution</h6>
+                {% for category, count in stats.category_distribution.items %}
+                    <small class="d-block">{{ category }}: {{ count }}</small>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Predictions Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Recent Predictions</h5>
+    </div>
+    <div class="card-body">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Predicted Score</th>
+                            <th>Category</th>
+                            <th>Hours Studied</th>
+                            <th>Previous Scores</th>
+                            <th>Extracurricular</th>
+                            <th>Sleep Hours</th>
+                            <th>Practice Papers</th>
+                            <th>Model</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prediction in page_obj %}
+                            <tr>
+                                <td>{{ prediction.created_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    <span class="badge bg-{{ prediction.performance_category|lower|cut:" " }}-subtle text-{{ prediction.performance_category|lower|cut:" " }}">
+                                        {{ prediction.predicted_score|floatformat:1 }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if prediction.predicted_score >= 85 %}
+                                        <span class="badge bg-success">Excellent</span>
+                                    {% elif prediction.predicted_score >= 75 %}
+                                        <span class="badge bg-info">Good</span>
+                                    {% elif prediction.predicted_score >= 65 %}
+                                        <span class="badge bg-warning">Average</span>
+                                    {% elif prediction.predicted_score >= 50 %}
+                                        <span class="badge bg-secondary">Below Average</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Needs Improvement</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ prediction.hours_studied }}</td>
+                                <td>{{ prediction.previous_scores }}</td>
+                                <td>
+                                    {% if prediction.extracurricular_activities %}
+                                        <i class="fas fa-check text-success"></i>
+                                    {% else %}
+                                        <i class="fas fa-times text-danger"></i>
+                                    {% endif %}
+                                </td>
+                                <td>{{ prediction.sleep_hours }}</td>
+                                <td>{{ prediction.sample_question_papers_practiced }}</td>
+                                <td><small class="text-muted">{{ prediction.model_used }}</small></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+                <nav aria-label="Prediction history pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                <h5>No predictions yet</h5>
+                <p class="text-muted">Start making predictions to see history here.</p>
+                <a href="{% url 'ml_system:predict' %}" class="btn btn-primary">
+                    <i class="fas fa-magic me-1"></i>Make First Prediction
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

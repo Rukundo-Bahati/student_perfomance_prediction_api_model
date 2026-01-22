@@ -1,0 +1,144 @@
+{% extends 'ml_system/base.html' %}
+
+{% block title %}Home - Student Performance Predictor{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-primary text-white p-5 rounded mb-4">
+            <h1 class="display-4">Student Performance Predictor</h1>
+            <p class="lead">
+                Predict student academic performance using machine learning based on study habits, 
+                sleep patterns, and extracurricular activities.
+            </p>
+            <hr class="my-4 bg-white">
+            <p>
+                Our ML model analyzes multiple factors to provide accurate performance predictions 
+                and insights for educational planning.
+            </p>
+            <a class="btn btn-light btn-lg" href="{% url 'ml_system:predict' %}" role="button">
+                <i class="fas fa-magic me-2"></i>Start Predicting
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card stats-card h-100 border-primary">
+            <div class="card-body text-center">
+                <i class="fas fa-magic fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Single Prediction</h5>
+                <p class="card-text">
+                    Get instant performance predictions for individual students based on their study patterns.
+                </p>
+                <a href="{% url 'ml_system:predict' %}" class="btn btn-primary">
+                    <i class="fas fa-arrow-right me-1"></i>Predict Now
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card stats-card h-100 border-success">
+            <div class="card-body text-center">
+                <i class="fas fa-file-csv fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Batch Prediction</h5>
+                <p class="card-text">
+                    Upload CSV files to get predictions for multiple students at once.
+                </p>
+                <a href="{% url 'ml_system:batch_predict' %}" class="btn btn-success">
+                    <i class="fas fa-upload me-1"></i>Upload CSV
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card stats-card h-100 border-info">
+            <div class="card-body text-center">
+                <i class="fas fa-history fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Prediction History</h5>
+                <p class="card-text">
+                    View and analyze all previous predictions with detailed statistics.
+                </p>
+                <a href="{% url 'ml_system:history' %}" class="btn btn-info">
+                    <i class="fas fa-chart-line me-1"></i>View History
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6 mb-4">
+        <div class="card stats-card h-100 border-warning">
+            <div class="card-body text-center">
+                <i class="fas fa-database fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Data Management</h5>
+                <p class="card-text">
+                    View existing student data or add new performance records to improve the model.
+                </p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'ml_system:data' %}" class="btn btn-warning">
+                        <i class="fas fa-eye me-1"></i>View Data
+                    </a>
+                    <a href="{% url 'ml_system:add_data' %}" class="btn btn-outline-warning">
+                        <i class="fas fa-plus me-1"></i>Add Data
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card stats-card h-100 border-secondary">
+            <div class="card-body text-center">
+                <i class="fas fa-info-circle fa-3x text-secondary mb-3"></i>
+                <h5 class="card-title">Model Information</h5>
+                <p class="card-text">
+                    Learn about the machine learning model, its features, and performance metrics.
+                </p>
+                <a href="{% url 'ml_system:model_info' %}" class="btn btn-secondary">
+                    <i class="fas fa-chart-bar me-1"></i>Model Details
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-lightbulb text-warning me-2"></i>
+                    How It Works
+                </h5>
+                <div class="row">
+                    <div class="col-md-3 text-center mb-3">
+                        <i class="fas fa-user-graduate fa-2x text-primary mb-2"></i>
+                        <h6>Input Data</h6>
+                        <small class="text-muted">Enter student study habits and patterns</small>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <i class="fas fa-cogs fa-2x text-success mb-2"></i>
+                        <h6>ML Processing</h6>
+                        <small class="text-muted">Advanced algorithms analyze the data</small>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <i class="fas fa-chart-line fa-2x text-info mb-2"></i>
+                        <h6>Prediction</h6>
+                        <small class="text-muted">Get accurate performance score</small>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <i class="fas fa-recommendations fa-2x text-warning mb-2"></i>
+                        <h6>Insights</h6>
+                        <small class="text-muted">Receive actionable recommendations</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
