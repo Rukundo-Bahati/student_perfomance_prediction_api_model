@@ -69,7 +69,7 @@
                             <tr>
                                 <td>{{ prediction.created_at|date:"M d, Y H:i" }}</td>
                                 <td>
-                                    <span class="badge bg-{{ prediction.performance_category|lower|cut:" " }}-subtle text-{{ prediction.performance_category|lower|cut:" " }}">
+                                    <span class="badge bg-info text-dark fw-bold">
                                         {{ prediction.predicted_score|floatformat:1 }}
                                     </span>
                                 </td>

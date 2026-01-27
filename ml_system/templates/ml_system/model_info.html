@@ -97,7 +97,7 @@
                             </div>
                             <div class="progress" style="height: 20px;">
                                 <div class="progress-bar" role="progressbar" 
-                                     style="width: {{ item.importance|floatformat:2|add:0|mul:1000 }}%"
+                                     style="width: {{ item.importance_percent }}%"
                                      aria-valuenow="{{ item.importance|floatformat:4 }}" 
                                      aria-valuemin="0" aria-valuemax="1">
                                 </div>
